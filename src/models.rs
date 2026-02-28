@@ -51,6 +51,8 @@ pub enum AppError {
     BadRequest(String),
     /// 404 Not Found (e.g., missing calculation record).
     NotFound(String),
+    /// 422 Unprocessable Entity (validation errors, FastAPI-compatible).
+    ValidationError(serde_json::Value),
 }
 
 impl fmt::Display for AppError {
@@ -58,17 +60,25 @@ impl fmt::Display for AppError {
         match self {
             AppError::BadRequest(msg) => write!(f, "{msg}"),
             AppError::NotFound(msg) => write!(f, "{msg}"),
+            AppError::ValidationError(detail) => write!(f, "{detail}"),
         }
     }
 }
 
 impl ResponseError for AppError {
     fn error_response(&self) -> HttpResponse {
-        let (status, detail) = match self {
-            AppError::BadRequest(msg) => (actix_web::http::StatusCode::BAD_REQUEST, msg.clone()),
-            AppError::NotFound(msg) => (actix_web::http::StatusCode::NOT_FOUND, msg.clone()),
-        };
-        HttpResponse::build(status).json(ErrorResponse { detail })
+        match self {
+            AppError::BadRequest(msg) => {
+                HttpResponse::BadRequest().json(ErrorResponse { detail: msg.clone() })
+            }
+            AppError::NotFound(msg) => {
+                HttpResponse::NotFound().json(ErrorResponse { detail: msg.clone() })
+            }
+            AppError::ValidationError(detail) => {
+                HttpResponse::build(actix_web::http::StatusCode::UNPROCESSABLE_ENTITY)
+                    .json(serde_json::json!({ "detail": detail }))
+            }
+        }
     }
 }
 
