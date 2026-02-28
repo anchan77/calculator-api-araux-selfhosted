@@ -9,7 +9,7 @@ This script supports two modes:
 1. SRC Validation: Tests endpoints and captures responses (no expected_response)
 2. DST Contract Validation: Tests endpoints and validates responses match expected (has expected_response)
 
-Generated at: 2026-02-28T17:21:31.113007+00:00
+Generated at: 2026-02-28T17:25:00.390583+00:00
 Project: calc-api-selfhosted
 Milestone: 2
 """
@@ -257,7 +257,7 @@ STATIC_AUTH_COOKIES = json.loads('''{}''')
 
 # Base URL for API requests (from app discovery, includes host:port)
 # Expand any environment variables (e.g., $PORT, ${HOST}) in the URL
-BASE_URL = os.path.expandvars("http://127.0.0.1:9876")
+BASE_URL = os.path.expandvars("http://127.0.0.1:19876")
 HEALTH_CHECK_ENDPOINT = os.path.expandvars("/calculations")
 # Request timeout in seconds
 REQUEST_TIMEOUT = 30
