@@ -9,7 +9,7 @@ This script supports two modes:
 1. SRC Validation: Tests endpoints and captures responses (no expected_response)
 2. DST Contract Validation: Tests endpoints and validates responses match expected (has expected_response)
 
-Generated at: 2026-02-28T17:04:59.442315+00:00
+Generated at: 2026-02-28T17:09:47.047849+00:00
 Project: calc-api-selfhosted
 Milestone: 1
 """
@@ -194,14 +194,14 @@ TEST_CASES = json.loads(r'''[
         "category": "INVALID_TYPE",
         "endpoint": "/multiply",
         "method": "POST",
-        "description": "Send boolean values instead of numbers, expect validation error",
+        "description": "Send string values instead of numbers, expect validation error",
         "setup": null,
         "request_data": {
             "path": {},
             "query": {},
             "body": {
-                "a": true,
-                "b": false
+                "a": "foo",
+                "b": "bar"
             }
         },
         "expected_status": 422,
@@ -284,8 +284,8 @@ STATIC_AUTH_COOKIES = json.loads('''{}''')
 
 # Base URL for API requests (from app discovery, includes host:port)
 # Expand any environment variables (e.g., $PORT, ${HOST}) in the URL
-BASE_URL = os.path.expandvars("")
-HEALTH_CHECK_ENDPOINT = os.path.expandvars("")
+BASE_URL = os.path.expandvars("http://localhost:8000")
+HEALTH_CHECK_ENDPOINT = os.path.expandvars("/docs")
 # Request timeout in seconds
 REQUEST_TIMEOUT = 30
 # Full health check URL (same as healthcheck_command uses)
