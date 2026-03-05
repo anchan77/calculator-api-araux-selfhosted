@@ -3,7 +3,7 @@
 use actix_web::{web, HttpResponse};
 
 use crate::core;
-use crate::models::{CalculationRequest, ResultResponse};
+use crate::models::{CalculationRequest, ErrorResponse, ResultResponse};
 
 /// POST /add — Add two numbers.
 async fn api_add(req: web::Json<CalculationRequest>) -> HttpResponse {
@@ -41,8 +41,15 @@ async fn health() -> HttpResponse {
 
 /// Register all arithmetic routes on the given service config.
 pub fn configure(cfg: &mut web::ServiceConfig) {
+    let json_cfg = web::JsonConfig::default().error_handler(|err, _req| {
+        let detail = err.to_string();
+        let response = HttpResponse::UnprocessableEntity().json(ErrorResponse { detail });
+        actix_web::error::InternalError::from_response(err, response).into()
+    });
+
     cfg.service(
         web::scope("")
+            .app_data(json_cfg)
             .route("/health", web::get().to(health))
             .route("/add", web::post().to(api_add))
             .route("/subtract", web::post().to(api_subtract))
