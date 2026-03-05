@@ -39,19 +39,28 @@ async fn api_divide(
 
 /// Configure all arithmetic routes.
 pub fn configure(cfg: &mut web::ServiceConfig) {
-    cfg.service(
-        web::resource("/health").route(web::get().to(health)),
-    )
-    .service(
-        web::resource("/add").route(web::post().to(api_add)),
-    )
-    .service(
-        web::resource("/subtract").route(web::post().to(api_subtract)),
-    )
-    .service(
-        web::resource("/multiply").route(web::post().to(api_multiply)),
-    )
-    .service(
-        web::resource("/divide").route(web::post().to(api_divide)),
-    );
+    // Return 422 (not 400) for JSON deserialization errors, matching FastAPI behavior.
+    let json_cfg = web::JsonConfig::default().error_handler(|err, _req| {
+        let detail = err.to_string();
+        let response = HttpResponse::UnprocessableEntity()
+            .json(serde_json::json!({ "detail": detail }));
+        actix_web::error::InternalError::from_response(err, response).into()
+    });
+
+    cfg.app_data(json_cfg)
+        .service(
+            web::resource("/health").route(web::get().to(health)),
+        )
+        .service(
+            web::resource("/add").route(web::post().to(api_add)),
+        )
+        .service(
+            web::resource("/subtract").route(web::post().to(api_subtract)),
+        )
+        .service(
+            web::resource("/multiply").route(web::post().to(api_multiply)),
+        )
+        .service(
+            web::resource("/divide").route(web::post().to(api_divide)),
+        );
 }
