@@ -1,8 +1,6 @@
-mod core;
-mod models;
-mod routes;
-
 use actix_web::{App, HttpServer};
+
+use calculator_api::routes;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
