@@ -34,10 +34,16 @@ async fn api_divide(
     Ok(HttpResponse::Ok().json(ResultResponse { result }))
 }
 
+/// GET /health — Simple health check endpoint.
+async fn health() -> HttpResponse {
+    HttpResponse::Ok().finish()
+}
+
 /// Register all arithmetic routes on the given service config.
 pub fn configure(cfg: &mut web::ServiceConfig) {
     cfg.service(
         web::scope("")
+            .route("/health", web::get().to(health))
             .route("/add", web::post().to(api_add))
             .route("/subtract", web::post().to(api_subtract))
             .route("/multiply", web::post().to(api_multiply))
