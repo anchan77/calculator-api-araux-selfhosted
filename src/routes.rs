@@ -1,9 +1,49 @@
 /// HTTP route handlers for the calculator API.
 
-use actix_web::web;
+use actix_web::{web, HttpResponse};
+
+use crate::core;
+use crate::models::{ApiError, CalculationRequest, ResultResponse};
+
+/// POST /add — Add two numbers.
+async fn api_add(req: web::Json<CalculationRequest>) -> HttpResponse {
+    let result = core::add(req.a, req.b);
+    HttpResponse::Ok().json(ResultResponse { result })
+}
+
+/// POST /subtract — Subtract b from a.
+async fn api_subtract(req: web::Json<CalculationRequest>) -> HttpResponse {
+    let result = core::subtract(req.a, req.b);
+    HttpResponse::Ok().json(ResultResponse { result })
+}
+
+/// POST /multiply — Multiply two numbers.
+async fn api_multiply(req: web::Json<CalculationRequest>) -> HttpResponse {
+    let result = core::multiply(req.a, req.b);
+    HttpResponse::Ok().json(ResultResponse { result })
+}
+
+/// POST /divide — Divide a by b.
+/// Returns HTTP 400 with {"detail": "Cannot divide by zero"} if b is zero.
+async fn api_divide(
+    req: web::Json<CalculationRequest>,
+) -> Result<HttpResponse, ApiError> {
+    let result = core::divide(req.a, req.b)?;
+    Ok(HttpResponse::Ok().json(ResultResponse { result }))
+}
 
 /// Configure all arithmetic routes.
 pub fn configure(cfg: &mut web::ServiceConfig) {
-    // Arithmetic routes will be added in task 4
-    let _ = cfg;
+    cfg.service(
+        web::resource("/add").route(web::post().to(api_add)),
+    )
+    .service(
+        web::resource("/subtract").route(web::post().to(api_subtract)),
+    )
+    .service(
+        web::resource("/multiply").route(web::post().to(api_multiply)),
+    )
+    .service(
+        web::resource("/divide").route(web::post().to(api_divide)),
+    );
 }
