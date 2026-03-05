@@ -9,7 +9,7 @@ This script supports two modes:
 1. SRC Validation: Tests endpoints and captures responses (no expected_response)
 2. DST Contract Validation: Tests endpoints and validates responses match expected (has expected_response)
 
-Generated at: 2026-03-05T02:04:41.435726+00:00
+Generated at: 2026-03-05T02:05:44.982126+00:00
 Project: calc-api-selfhosted
 Milestone: 1
 """
@@ -215,15 +215,15 @@ TEST_CASES: list[dict[str, Any]] = resolve_env_placeholders(
         "category": "INVALID_TYPE",
         "endpoint": "/multiply",
         "method": "POST",
-        "description": "Send boolean values instead of numbers, expect 422 validation error",
+        "description": "Send string values instead of numbers, expect 422 validation error",
         "setup": null,
         "cleanup": null,
         "request_data": {
             "path": {},
             "query": {},
             "body": {
-                "a": true,
-                "b": false
+                "a": "hello",
+                "b": "world"
             }
         },
         "expected_status": 422
