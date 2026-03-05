@@ -5,6 +5,11 @@ use actix_web::{web, HttpResponse};
 use crate::core;
 use crate::models::{ApiError, CalculationRequest, ResultResponse};
 
+/// GET /health — Simple health check endpoint.
+async fn health() -> HttpResponse {
+    HttpResponse::Ok().json(serde_json::json!({"status": "ok"}))
+}
+
 /// POST /add — Add two numbers.
 async fn api_add(req: web::Json<CalculationRequest>) -> HttpResponse {
     let result = core::add(req.a, req.b);
@@ -35,6 +40,9 @@ async fn api_divide(
 /// Configure all arithmetic routes.
 pub fn configure(cfg: &mut web::ServiceConfig) {
     cfg.service(
+        web::resource("/health").route(web::get().to(health)),
+    )
+    .service(
         web::resource("/add").route(web::post().to(api_add)),
     )
     .service(
