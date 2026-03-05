@@ -39,11 +39,20 @@ async fn api_divide(
 
 /// Configure all arithmetic routes.
 pub fn configure(cfg: &mut web::ServiceConfig) {
-    // Return 422 (not 400) for JSON deserialization errors, matching FastAPI behavior.
+    // Return 422 (not 400) for JSON deserialization errors, matching FastAPI's
+    // validation error format: {"detail": [{"loc": [...], "msg": "...", "type": "..."}]}
     let json_cfg = web::JsonConfig::default().error_handler(|err, _req| {
-        let detail = err.to_string();
+        let msg = err.to_string();
         let response = HttpResponse::UnprocessableEntity()
-            .json(serde_json::json!({ "detail": detail }));
+            .json(serde_json::json!({
+                "detail": [
+                    {
+                        "loc": ["body"],
+                        "msg": msg,
+                        "type": "value_error"
+                    }
+                ]
+            }));
         actix_web::error::InternalError::from_response(err, response).into()
     });
 
