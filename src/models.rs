@@ -23,9 +23,25 @@ pub struct ResultResponse {
 }
 
 /// Error response body matching FastAPI's `{"detail": "<message>"}` format.
+/// Used for business logic errors like divide-by-zero (HTTP 400).
 #[derive(Debug, Serialize)]
 pub struct ErrorResponse {
     pub detail: String,
+}
+
+/// A single validation error item matching FastAPI/Pydantic's format.
+#[derive(Debug, Serialize)]
+pub struct ValidationErrorItem {
+    pub msg: String,
+    pub r#type: String,
+    pub loc: Vec<serde_json::Value>,
+}
+
+/// Validation error response matching FastAPI's `{"detail": [...]}` format.
+/// Used for request validation errors (HTTP 422).
+#[derive(Debug, Serialize)]
+pub struct ValidationErrorResponse {
+    pub detail: Vec<ValidationErrorItem>,
 }
 
 /// Implement `ResponseError` for `CoreError` so that returning
