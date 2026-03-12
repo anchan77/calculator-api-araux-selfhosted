@@ -1,6 +1,28 @@
-# Destination Repository for calc-api-selfhosted
+# Calculator API
 
-This repository will contain translated/modified content.
+A REST API for basic arithmetic operations, built with Rust and Actix-web.
 
-Source: https://github.com/anchan77/calculator-api-araux-selfhosted.git
-Created: Thu Mar  5 00:05:06 UTC 2026
+## Endpoints
+
+- `POST /add` — Add two numbers
+- `POST /subtract` — Subtract two numbers
+- `POST /multiply` — Multiply two numbers
+- `POST /divide` — Divide two numbers
+
+Request body: `{"a": <number>, "b": <number>}`
+
+Response body: `{"result": <number>}`
+
+## Running
+
+```bash
+cargo run
+```
+
+The server listens on `0.0.0.0:8000` by default. Set the `PORT` environment variable to use a different port.
+
+## Tests
+
+```bash
+cargo test
+```
