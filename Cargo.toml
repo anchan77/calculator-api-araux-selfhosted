@@ -9,16 +9,7 @@ actix-web = "4"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-thiserror = "2"
-
-[[bin]]
-name = "calculator-api"
-path = "src/main.rs"
-
-[lib]
-name = "calculator_api"
-path = "src/lib.rs"
+thiserror = "1"
 
 [dev-dependencies]
 actix-rt = "2"
-actix-http = "3"

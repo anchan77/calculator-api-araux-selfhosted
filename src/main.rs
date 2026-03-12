@@ -1,5 +1,6 @@
-use actix_web::{App, HttpServer};
+//! Calculator API — a simple REST API for arithmetic operations.
 
+use actix_web::{App, HttpServer};
 use calculator_api::routes;
 
 #[actix_web::main]
@@ -9,13 +10,10 @@ async fn main() -> std::io::Result<()> {
         .and_then(|p| p.parse().ok())
         .unwrap_or(8000);
 
-    println!("Starting calculator-api on 0.0.0.0:{port}");
+    println!("Starting Calculator API on 0.0.0.0:{port}");
 
-    HttpServer::new(|| {
-        App::new()
-            .configure(routes::configure)
-    })
-    .bind(("0.0.0.0", port))?
-    .run()
-    .await
+    HttpServer::new(|| App::new().configure(routes::configure))
+        .bind(("0.0.0.0", port))?
+        .run()
+        .await
 }

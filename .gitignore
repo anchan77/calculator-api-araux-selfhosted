@@ -66,7 +66,8 @@ target/
 **/*.rs.bk
 *.pdb
 
-# SQLite database files
+# ----- SQLite databases -----
+calculator.db
 *.db
 *.db-journal
 *.db-wal
