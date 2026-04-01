@@ -9,7 +9,7 @@ This script supports two modes:
 1. SRC Validation: Tests endpoints and captures responses (no expected_response)
 2. DST Contract Validation: Tests endpoints and validates responses match expected (has expected_response)
 
-Generated at: 2026-04-01T02:46:14.219012+00:00
+Generated at: 2026-04-01T03:08:32.836363+00:00
 Project: calculator-api-selfhosted
 Milestone: 2
 """
@@ -53,222 +53,215 @@ TEST_CASES: list[dict[str, Any]] = resolve_env_placeholders(
     {
         "name": "create_calculation_add_happy_path",
         "category": "HAPPY_PATH",
+        "description": "Create a calculation using the add operation and verify result is stored",
         "endpoint": "/calculations",
         "method": "POST",
-        "description": "Create a calculation using the add operation and verify the response contains correct result and metadata",
         "request_data": {
-            "path": {},
-            "query": {},
             "body": {
                 "operation": "add",
-                "a": 10.5,
-                "b": 3.2
+                "a": 10.0,
+                "b": 5.0
             }
         },
         "expected_status": 201,
-        "setup": null,
-        "cleanup": null
+        "expected_response": {
+            "operation": "add",
+            "a": 10.0,
+            "b": 5.0,
+            "result": 15.0
+        },
+        "cleanup": {
+            "endpoint": "/calculations/{id}",
+            "method": "DELETE",
+            "path": {
+                "id": "$response_id"
+            }
+        }
     },
     {
         "name": "create_calculation_sub_happy_path",
         "category": "HAPPY_PATH",
+        "description": "Create a calculation using the sub operation and verify result is stored",
         "endpoint": "/calculations",
         "method": "POST",
-        "description": "Create a calculation using the sub operation",
         "request_data": {
-            "path": {},
-            "query": {},
             "body": {
                 "operation": "sub",
-                "a": 20.0,
-                "b": 7.5
-            }
-        },
-        "expected_status": 201,
-        "setup": null,
-        "cleanup": null
-    },
-    {
-        "name": "create_calculation_unknown_operation",
-        "category": "INVALID_INPUT",
-        "endpoint": "/calculations",
-        "method": "POST",
-        "description": "Attempt to create a calculation with an unsupported operation \u2014 expect 400",
-        "request_data": {
-            "path": {},
-            "query": {},
-            "body": {
-                "operation": "modulo",
                 "a": 10.0,
                 "b": 3.0
             }
         },
-        "expected_status": 400,
-        "setup": null,
-        "cleanup": null
+        "expected_status": 201,
+        "expected_response": {
+            "operation": "sub",
+            "a": 10.0,
+            "b": 3.0,
+            "result": 7.0
+        },
+        "cleanup": {
+            "endpoint": "/calculations/{id}",
+            "method": "DELETE",
+            "path": {
+                "id": "$response_id"
+            }
+        }
+    },
+    {
+        "name": "create_calculation_unknown_operation",
+        "category": "INVALID_INPUT",
+        "description": "Create a calculation with an unknown operation key should return 400",
+        "endpoint": "/calculations",
+        "method": "POST",
+        "request_data": {
+            "body": {
+                "operation": "power",
+                "a": 2.0,
+                "b": 3.0
+            }
+        },
+        "expected_status": 400
     },
     {
         "name": "create_calculation_divide_by_zero",
-        "category": "BOUNDARY",
+        "category": "INVALID_INPUT",
+        "description": "Create a division calculation with b=0 should return 400",
         "endpoint": "/calculations",
         "method": "POST",
-        "description": "Attempt to create a div calculation with b=0 \u2014 expect 400 division by zero error",
         "request_data": {
-            "path": {},
-            "query": {},
             "body": {
                 "operation": "div",
-                "a": 5.0,
-                "b": 0
+                "a": 10.0,
+                "b": 0.0
             }
         },
-        "expected_status": 400,
-        "setup": null,
-        "cleanup": null
+        "expected_status": 400
     },
     {
         "name": "list_calculations_happy_path",
         "category": "HAPPY_PATH",
+        "description": "List all calculations returns a JSON array (may be empty)",
         "endpoint": "/calculations",
         "method": "GET",
-        "description": "List all calculations \u2014 returns an array (may be empty on fresh DB)",
-        "request_data": {
-            "path": {},
-            "query": {},
-            "body": null
-        },
         "expected_status": 200,
-        "setup": null,
-        "cleanup": null
+        "expected_response_type": "array"
     },
     {
         "name": "list_calculations_after_create",
         "category": "HAPPY_PATH",
+        "description": "After creating a calculation, list returns at least one item containing the created entry",
         "endpoint": "/calculations",
         "method": "GET",
-        "description": "Create a calculation, then list all to verify it appears in the list",
         "setup": {
             "endpoint": "/calculations",
             "method": "POST",
             "body": {
                 "operation": "mul",
                 "a": 4.0,
-                "b": 5.0
+                "b": 3.0
             },
             "extract_id_from": "id"
         },
-        "request_data": {
-            "path": {},
-            "query": {},
-            "body": null
-        },
         "expected_status": 200,
+        "expected_response_type": "array",
         "cleanup": {
-            "endpoint": "/calculations/{calculation_id}",
+            "endpoint": "/calculations/{id}",
             "method": "DELETE",
             "path": {
-                "calculation_id": "$setup_id"
+                "id": "$setup_id"
             }
         }
     },
     {
         "name": "get_calculation_by_id_happy_path",
         "category": "HAPPY_PATH",
-        "endpoint": "/calculations/{calculation_id}",
+        "description": "Retrieve an existing calculation by its ID",
+        "endpoint": "/calculations/{id}",
         "method": "GET",
-        "description": "Create a calculation, retrieve it by ID, then clean up",
         "setup": {
             "endpoint": "/calculations",
             "method": "POST",
             "body": {
                 "operation": "add",
-                "a": 100.0,
-                "b": 200.0
+                "a": 7.0,
+                "b": 3.0
             },
             "extract_id_from": "id"
         },
         "request_data": {
             "path": {
-                "calculation_id": "$setup_id"
-            },
-            "query": {},
-            "body": null
+                "id": "$setup_id"
+            }
         },
         "expected_status": 200,
+        "expected_response": {
+            "operation": "add",
+            "a": 7.0,
+            "b": 3.0,
+            "result": 10.0
+        },
         "cleanup": {
-            "endpoint": "/calculations/{calculation_id}",
+            "endpoint": "/calculations/{id}",
             "method": "DELETE",
             "path": {
-                "calculation_id": "$setup_id"
+                "id": "$setup_id"
             }
         }
     },
     {
         "name": "get_calculation_not_found",
         "category": "NOT_FOUND",
-        "endpoint": "/calculations/{calculation_id}",
+        "description": "Retrieving a non-existent calculation ID returns 404",
+        "endpoint": "/calculations/{id}",
         "method": "GET",
-        "description": "Attempt to retrieve a calculation with a non-existent ID \u2014 expect 404",
         "request_data": {
             "path": {
-                "calculation_id": 999999
-            },
-            "query": {},
-            "body": null
+                "id": 999999
+            }
         },
-        "expected_status": 404,
-        "setup": null,
-        "cleanup": null
+        "expected_status": 404
     },
     {
         "name": "delete_calculation_happy_path",
         "category": "HAPPY_PATH",
-        "endpoint": "/calculations/{calculation_id}",
+        "description": "Delete an existing calculation returns 204 No Content",
+        "endpoint": "/calculations/{id}",
         "method": "DELETE",
-        "description": "Create a calculation, then delete it \u2014 expect 204 no content",
         "setup": {
             "endpoint": "/calculations",
             "method": "POST",
             "body": {
-                "operation": "sub",
-                "a": 50.0,
-                "b": 25.0
+                "operation": "div",
+                "a": 10.0,
+                "b": 2.0
             },
             "extract_id_from": "id"
         },
         "request_data": {
             "path": {
-                "calculation_id": "$setup_id"
-            },
-            "query": {},
-            "body": null
+                "id": "$setup_id"
+            }
         },
-        "expected_status": 204,
-        "cleanup": null
+        "expected_status": 204
     },
     {
         "name": "delete_calculation_not_found",
         "category": "NOT_FOUND",
-        "endpoint": "/calculations/{calculation_id}",
+        "description": "Deleting a non-existent calculation ID returns 404",
+        "endpoint": "/calculations/{id}",
         "method": "DELETE",
-        "description": "Attempt to delete a calculation with a non-existent ID \u2014 expect 404",
         "request_data": {
             "path": {
-                "calculation_id": 999999
-            },
-            "query": {},
-            "body": null
+                "id": 999999
+            }
         },
-        "expected_status": 404,
-        "setup": null,
-        "cleanup": null
+        "expected_status": 404
     }
 ]''')
 )
 
 # Base URL for API requests (from app discovery, includes host:port)
-BASE_URL = os.path.expandvars("")
-HEALTH_CHECK_ENDPOINT = os.path.expandvars("")
+BASE_URL = os.path.expandvars("http://localhost:8080")
+HEALTH_CHECK_ENDPOINT = os.path.expandvars("/openapi.json")
 REQUEST_TIMEOUT = 30
 HEALTH_CHECK_URL = f"{BASE_URL.rstrip('/')}/{HEALTH_CHECK_ENDPOINT.lstrip('/')}"
 # Per-endpoint routing table for microservices DST
