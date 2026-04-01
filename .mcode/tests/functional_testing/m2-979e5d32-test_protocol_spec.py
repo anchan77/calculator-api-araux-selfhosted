@@ -9,7 +9,7 @@ This script supports two modes:
 1. SRC Validation: Tests endpoints and captures responses (no expected_response)
 2. DST Contract Validation: Tests endpoints and validates responses match expected (has expected_response)
 
-Generated at: 2026-04-01T03:08:32.836363+00:00
+Generated at: 2026-04-01T03:11:07.469382+00:00
 Project: calculator-api-selfhosted
 Milestone: 2
 """
@@ -69,13 +69,6 @@ TEST_CASES: list[dict[str, Any]] = resolve_env_placeholders(
             "a": 10.0,
             "b": 5.0,
             "result": 15.0
-        },
-        "cleanup": {
-            "endpoint": "/calculations/{id}",
-            "method": "DELETE",
-            "path": {
-                "id": "$response_id"
-            }
         }
     },
     {
@@ -97,13 +90,6 @@ TEST_CASES: list[dict[str, Any]] = resolve_env_placeholders(
             "a": 10.0,
             "b": 3.0,
             "result": 7.0
-        },
-        "cleanup": {
-            "endpoint": "/calculations/{id}",
-            "method": "DELETE",
-            "path": {
-                "id": "$response_id"
-            }
         }
     },
     {
